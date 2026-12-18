@@ -1,5 +1,76 @@
-// Skills array moved from constants.tsx
-const SKILLS = [
+import React, { useState, useEffect, useRef } from 'react';
+import ProfileCard from './ProfileCard';
+import emailjs from 'emailjs-com';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import {
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
+  MapPin,
+  Terminal,
+  Cpu,
+  Layers,
+  Trophy,
+  Award,
+  GraduationCap,
+  ChevronRight,
+  Send,
+  Sparkles,
+  Menu,
+  X,
+  Code
+} from 'lucide-react';
+import Groq from "groq-sdk";
+
+interface SkillItem {
+  name: string;
+  icon: React.ReactNode;
+  category: string;
+  level: number;
+}
+
+interface SkillGroup {
+  category: string;
+  items: string[];
+}
+
+interface InternshipItem {
+  duration: string;
+  role: string;
+  company: string;
+  logo: string;
+  points: string[];
+  skills: string[];
+}
+
+interface ProjectItem {
+  title: string;
+  duration: string;
+  description: string[];
+  tags: string[];
+  imageUrl?: string;
+  liveUrl?: string;
+  badge?: string;
+}
+
+interface AchievementItem {
+  category: 'Academic' | 'Hackathon' | 'Leadership' | 'Certification' | 'Publication';
+  title: string;
+  organization: string;
+  description: string;
+  imageUrl?: string;
+  linkedin?: string;
+}
+
+interface EducationItem {
+  degree: string;
+  institution: string;
+  duration: string;
+  score: string;
+}
+
+const SKILLS: SkillItem[] = [
   {
     name: "Python",
     icon: <img src="/images/python.png" alt="Python" style={{ width: 64, height: 64 }} />,
@@ -56,36 +127,83 @@ const SKILLS = [
   }
 ];
 
-const internships = [
+const SKILL_GROUPS: SkillGroup[] = [
   {
-    duration: "Apr 2026 – Present",
+    category: "Languages",
+    items: ["Python", "TypeScript", "SQL"]
+  },
+  {
+    category: "AI Engineering",
+    items: ["Agentic AI", "LLMs", "RAG", "LangChain", "LangGraph", "AutoGen", "LlamaIndex", "MCP", "PEFT", "LoRA", "AI Evaluation"]
+  },
+  {
+    category: "Voice AI",
+    items: ["Gnani", "Bolna", "Sarvam", "Twilio", "ElevenLabs", "WebSocket Audio Streaming"]
+  },
+  {
+    category: "Core ML & Deep Learning",
+    items: ["PyTorch", "TensorFlow", "Scikit-learn", "Hugging Face Transformers", "ANN / CNN / RNN / LSTM / GRU", "Transformers", "GNNs", "Transfer Learning", "Fine-Tuning"]
+  },
+  {
+    category: "Backend & Databases",
+    items: ["FastAPI", "React", "Node.js", "MongoDB", "PostgreSQL", "MySQL", "Redis"]
+  },
+  {
+    category: "Data, Math & Infrastructure",
+    items: ["NumPy", "Pandas", "SciPy", "Matplotlib", "Azure", "Docker", "Git", "GitHub", "Cursor / Claude Code / Copilot"]
+  }
+];
+
+const EDUCATION: EducationItem[] = [
+  {
+    degree: "B.Tech in Computer Science (AIML)",
+    institution: "Aurora Deemed University",
+    duration: "Oct 2023 – Oct 2027",
+    score: "92.5%"
+  },
+  {
+    degree: "Intermediate (MPC)",
+    institution: "Sri Chaitanya Junior College",
+    duration: "May 2023",
+    score: "90.8%"
+  },
+  {
+    degree: "Class 10th (SSC)",
+    institution: "Vijaya High School",
+    duration: "May 2021",
+    score: "CGPA 10"
+  }
+];
+
+const internships: InternshipItem[] = [
+  {
+    duration: "Apr 2026 – Aug 2026",
     role: "Software Engineer Intern [Hybrid]",
     company: "Ultrion Tech",
     logo: "/images/ultriontech.png",
     points: [
-      "Contributing to design, implementation, and optimization of software solutions and feature pipelines.",
-      "Collaborating with engineering team members to improve application speed and responsiveness."
+      "Developed enterprise AI platforms across Insurance, Healthcare, ERP, and Intelligent Document Processing using React, FastAPI, MongoDB, Azure, GPT-4o, and OCR.",
+      "Built a NetSuite ERP integration for Atisunya Pvt Ltd. that automated entry of large forms and kept Purchase Requests, Purchase Orders, Accounts Payable, and Accounts Receivable in sync, replacing manual data entry and cross-form coordination.",
+      "Contributed to Enterprise Document Management, NetSuite ERP, and Intelligent OCR platforms, building rule-based validation and fraud-risk scoring layers."
     ],
-    skills: ["Software Engineering", "Full Stack Development", "React"]
+    skills: ["React", "FastAPI", "MongoDB", "Azure", "GPT-4o", "OCR", "NetSuite ERP"]
   },
   {
-    duration: "2025 – Present",
-    role: "Full Stack Development Intern [Online]",
-    company: "Nirvaha",
+    duration: "Dec 2025 – Mar 2026",
+    role: "Full Stack Development Intern [Hybrid]",
+    company: "Nirvaha Wellness LLP",
     logo: "/images/nirvaha.png",
     points: [
-      "Built a full-stack AI-powered career platform focused on engineering readiness and hiring outcomes.",
-      "Designed and implemented dynamic feature flows for Courses, Skill Assessment, Mock Interviews, Resume Builder, and Hiring Pipeline.",
-      "Developed an Admin Command Center to track student performance, manage courses, and monitor real-time analytics.",
-      "Implemented AI-driven mock interview system with structured evaluation and feedback scoring.",
-      "Designed scalable frontend architecture with modular components and smooth UI/UX interactions."
+      "Co-developed a full-stack career platform for students enabling skill verification and project-based learning.",
+      "Built modules including Skill Assessment, AI Mock Interviews, Resume Builder, and Hiring Pipeline integration.",
+      "Implemented scalable architecture, modular components, and optimized workflows for performance and usability."
     ],
     skills: ["React", "GenAI", "MongoDB", "FastAPI"]
   },
   {
-    duration: "May 2025 – August 2025",
+    duration: "Jul 2025 – Aug 2025",
     role: "Artificial Intelligence Intern [Hybrid]",
-    company: "Viswam.AI, Swecha Foundation, IIIT-H",
+    company: "Viswam.AI, IIIT-H",
     logo: "/images/viswamai.png",
     points: [
       "Developed Streamlit-based AI applications integrating Hugging Face models for interactive Q&A.",
@@ -95,16 +213,14 @@ const internships = [
     skills: ["Python", "Streamlit", "Hugging Face", "RAG", "LLM"]
   },
   {
-    duration: "May 2025 – July 2025",
+    duration: "May 2025 – Jul 2025",
     role: "Artificial Intelligence Intern [Hybrid]",
     company: "GENAI Lakes, T-HUB",
     logo: "/images/genailakes.png",
     points: [
       "Developed AI-based NEET & JEE Mock Testing Platform (Crack Orbit) using React, Node.js, and PostgreSQL.",
       "Built backend for Face Recognition Attendance System with Python (FastAPI) and PostgreSQL.",
-      "Integrated Groq API for AI-powered resume parsing in ATS module, storing structured data in PostgreSQL.",
-      "Implemented Job Description matching system to connect parsed resumes with recruiter postings.",
-      "Collaborated in full-stack development, API integration, and database design for live platforms."
+      "Built a GenAI-powered platform that analyses resumes and job descriptions to generate personalized study content, topics, and quizzes for role-specific interview readiness."
     ],
     skills: ["React", "Node.js", "PostgreSQL", "FastAPI", "Groq API"]
   },
@@ -122,43 +238,55 @@ const internships = [
   }
 ];
 
-const projects = [
+const projects: ProjectItem[] = [
   {
-    title: "AgentForge – AI Agent Marketplace & Pay-Per-Use Agent Commerce Platform",
-    duration: "Current Project",
+    title: "TARA: Targeted Acquisition & Reach Agent",
+    duration: "2026",
+    badge: "Multilingual Voice AI",
     description: [
-      "Designed a pay-per-use AI agent marketplace enabling developers to publish, monetize, and distribute specialized AI agents while users pay only for the exact executions.",
-      "Supports secure USDC micropayments via x402 on Algorand Mainnet, featuring AI workflow execution, developer revenue sharing, wallet management, and business intelligence dashboards.",
-      "Integrated React, Node.js, MongoDB, Groq LLM, and JWT authentication to establish a highly scalable, decentralized agent economy."
+      "Built a multilingual voice AI platform that scores customers against every loan product using explainable fit scores, builds targeted campaigns, and places AI voice calls in Telugu, Hindi, and English.",
+      "Engineered a pre-call compliance gate (consent, DND flag, calling window, frequency cap, duplicate check) with a full audit log, plus transcripts and call outcomes on a live dashboard.",
+      "Integrated Gnani Prisma and Timbre for real-time speech; validated with test calls to consenting testers, with scoring models trained on synthetic data."
     ],
-    tags: ["React", "Node.js", "MongoDB", "x402", "Algorand", "USDC", "Groq LLM"],
-    imageUrl: "/images/agentforge.png",
-    githubUrl: "https://github.com/VivekGoudAdula/AgentForge"
+    tags: ["React", "FastAPI", "MongoDB", "Gnani Prisma (STT)", "Gnani Timbre (TTS)", "Twilio", "Groq"],
+    imageUrl: "/images/tara.png",
+    liveUrl: "https://tara-bolna.vercel.app/"
+  },
+  {
+    title: "Prism – AI Task Router & Execution Infrastructure",
+    duration: "2026 • 4th Place Global x402 Challenge",
+    badge: "x402 • Algorand Mainnet",
+    description: [
+      "Built an AI operations platform that routes natural-language business tasks to specialized AI endpoints, enabling pay-per-execution settlement through x402 on Algorand Mainnet.",
+      "Engineered an LLM cost-optimization pipeline using prompt compression, semantic caching, and structured data mapping, reducing LLM cost per request by up to 80%.",
+      "Ranked 4th on the official Algorand x402 Global Challenge leaderboard among 115+ teams worldwide."
+    ],
+    tags: ["React", "Python", "MongoDB", "Algorand SDK", "x402", "Groq"],
+    imageUrl: "/images/prism.png",
+    liveUrl: "https://prism-router.vercel.app/"
   },
   {
     title: "ProcureAI – AI-Powered Procurement Intelligence Platform",
     duration: "May 2026 – June 2026",
     description: [
-      "Developed an AI procurement intelligence platform streamlining complete sourcing workflows—from supplier discovery to multilingual negotiation and supplier trust analysis.",
-      "Designed and deployed reusable pay-per-use procurement APIs with blockchain-backed escrow commitments using Algorand and the x402 protocol.",
-      "Leveraged React, FastAPI, MongoDB Atlas, and Groq Llama 3 to automate organization-wide procurement operations and negotiation insights."
+      "Developed an AI procurement intelligence platform that automates supplier discovery, multilingual negotiations, trust analysis, and sourcing workflows.",
+      "Built reusable pay-per-use procurement APIs secured through Algorand blockchain and x402 for transparent transactions and escrow-backed commitments.",
+      "Leveraged React, FastAPI, MongoDB Atlas, and Groq Llama 3 to improve procurement efficiency and reduce manual sourcing efforts."
     ],
     tags: ["React", "FastAPI", "MongoDB Atlas", "Groq Llama 3", "Algorand", "x402"],
     imageUrl: "/images/procureai.png",
-    githubUrl: "https://github.com/VivekGoudAdula/Procure-AI",
     liveUrl: "https://procureai-algobharat.vercel.app/"
   },
   {
     title: "AstraHire AI – Predictive Talent Intelligence & AI Recruitment Platform",
     duration: "April 2026 – May 2026",
     description: [
-      "Created an AI recruitment platform automating sourcing, screening, outreach, and real-time voice interviews to reduce hiring times from weeks to hours.",
-      "Integrated resume parsing, GitHub activity analysis, candidate intent prediction using behavioral signals, and an end-to-end intelligent tracking workflow.",
-      "Built with React, FastAPI, MongoDB, Groq LLM, ElevenLabs, Twilio, and Mem0 AI for advanced recruitment automation and predictive intelligence."
+      "Built an AI recruitment platform automating candidate sourcing, resume analysis, outreach, and real-time AI voice interviews to accelerate hiring workflows.",
+      "Integrated GitHub activity analysis, behavioral intent prediction, resume parsing, and AI-driven candidate ranking for intelligent talent evaluation.",
+      "Implemented end-to-end recruitment automation using React, FastAPI, MongoDB, Groq LLM, ElevenLabs, Twilio, and Mem0 AI."
     ],
     tags: ["React", "FastAPI", "MongoDB", "Groq LLM", "ElevenLabs", "Twilio", "Mem0 AI"],
     imageUrl: "/images/astrahire.png",
-    githubUrl: "https://github.com/VivekGoudAdula/AstraHire-AI",
     liveUrl: "https://astrahire-ai.vercel.app/"
   },
   {
@@ -171,8 +299,18 @@ const projects = [
     ],
     tags: ["React", "FastAPI", "Tailwind CSS", "Python", "Groq LLM"],
     imageUrl: "/images/aicofounder.png",
-    githubUrl: "https://github.com/VivekGoudAdula/startup-copilot",
     liveUrl: "https://start-up-copilot.vercel.app/"
+  },
+  {
+    title: "AgentForge – AI Agent Marketplace & Pay-Per-Use Agent Commerce Platform",
+    duration: "2026",
+    description: [
+      "Designed a pay-per-use AI agent marketplace enabling developers to publish, monetize, and distribute specialized AI agents while users pay only for the exact executions.",
+      "Supports secure USDC micropayments via x402 on Algorand Mainnet, featuring AI workflow execution, developer revenue sharing, wallet management, and business intelligence dashboards.",
+      "Integrated React, Node.js, MongoDB, Groq LLM, and JWT authentication to establish a highly scalable, decentralized agent economy."
+    ],
+    tags: ["React", "Node.js", "MongoDB", "x402", "Algorand", "USDC", "Groq LLM"],
+    imageUrl: "/images/agentforge.png"
   },
   {
     title: "AI-Based Pre-Interview Preparation System",
@@ -197,30 +335,6 @@ const projects = [
     imageUrl: "/images/ats.png"
   }
 ];
-
-import React, { useState, useEffect, useRef } from 'react';
-import ProfileCard from './ProfileCard';
-import emailjs from 'emailjs-com';
-import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
-import {
-  Github,
-  Linkedin,
-  Mail,
-  Terminal,
-  Cpu,
-  Layers,
-  Trophy,
-  Award,
-  ChevronRight,
-  Send,
-  User,
-  Sparkles,
-  Menu,
-  X,
-  Code
-} from 'lucide-react';
-import Groq from "groq-sdk";
-// import removed: constants.tsx no longer exists, all data is now in App.tsx
 
 // --- Utility Components ---
 
@@ -330,9 +444,12 @@ const Navbar = () => {
   );
 };
 
+/**
+ * Hero section introducing Vivek Goud Adula with rotating titles and profile card.
+ */
 const Hero = () => {
   const [activeTitle, setActiveTitle] = useState(0);
-  const titles = ["AI Engineer", "Full Stack Developer", "GenAI Builder", "9x Hackathon Winner"];
+  const titles = ["AI Engineer", "Full Stack Developer", "GenAI Builder", "Google Student Ambassador"];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -383,7 +500,7 @@ const Hero = () => {
                 className="text-slate-400 max-w-xl mx-auto mb-8 leading-relaxed"
                 style={{ fontSize: 'clamp(0.95rem, 1.6vw, 1.2rem)' }}
               >
-                I build intelligent systems that solve real-world problems. Specialized in merging modern web technologies with cutting-edge Artificial Intelligence.
+                AI engineer who ships production systems for real users. Built enterprise AI platforms touching NetSuite ERP, document processing, and workflow automation at Ultrion Tech, and won 4th at the Algorand x402 Global Challenge (115+ teams) with PRISM.
               </p>
               <div className="flex justify-center">
                 <a href="#projects" className="px-6 py-3 bg-white text-black font-bold rounded-xl hover:bg-slate-200 transition-all transform hover:scale-105 text-sm md:text-base">
@@ -464,6 +581,26 @@ const About = () => {
           </div>
         </div>
       </div>
+
+      {/* Education Timeline */}
+      <div className="mt-16">
+        <div className="flex items-center gap-3 mb-6">
+          <GraduationCap size={22} className="text-blue-400" />
+          <h3 className="text-2xl font-bold font-heading text-white">Education</h3>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          {EDUCATION.map((edu) => (
+            <div key={edu.degree} className="glass p-6 rounded-2xl border border-white/10 hover:border-blue-500/30 transition-all">
+              <div className="text-xs font-bold text-blue-400 mb-2">{edu.duration}</div>
+              <h4 className="text-base font-bold text-white mb-1">{edu.degree}</h4>
+              <p className="text-sm text-slate-400 mb-3">{edu.institution}</p>
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                {edu.score}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 };
@@ -524,6 +661,22 @@ const SkillsSection = () => {
             100% { transform: translateX(-50%); }
           }
         `}</style>
+
+        {/* Categorized Technical Skills */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
+          {SKILL_GROUPS.map((group) => (
+            <div key={group.category} className="glass p-6 rounded-2xl border border-white/10 hover:border-blue-500/30 transition-all">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-blue-400 mb-4">{group.category}</h3>
+              <div className="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <span key={item} className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white/5 text-slate-200 border border-white/10">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -597,11 +750,23 @@ const WorkSection = () => {
               className="group relative glass rounded-2xl overflow-hidden max-w-xl w-full mx-auto"
             >
               <div className="aspect-video overflow-hidden">
-                <img
-                  src={project.imageUrl}
-                  alt={project.title}
-                  className="w-full h-full object-cover"
-                />
+                {project.imageUrl ? (
+                  <img
+                    src={project.imageUrl}
+                    alt={project.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-blue-950/80 via-slate-900 to-purple-950/80 flex flex-col items-center justify-center p-6 text-center border-b border-white/10">
+                    <Sparkles size={28} className="text-blue-400 mb-3" />
+                    <div className="text-lg font-bold font-heading text-white leading-snug">{project.title}</div>
+                    {project.badge && (
+                      <span className="mt-3 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                        {project.badge}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="p-4">
                 <div className="flex flex-wrap gap-2 mb-2">
@@ -618,42 +783,18 @@ const WorkSection = () => {
                     <li key={i}>{desc}</li>
                   ))}
                 </ul>
-                <div className="flex gap-2">
-                  {project.liveUrl ? (
+                {project.liveUrl && (
+                  <div className="flex">
                     <a
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 px-3 py-2 glass rounded-lg text-xs font-bold hover:bg-white/10 transition-all text-center flex items-center justify-center"
+                      className="w-full px-3 py-2 glass rounded-lg text-xs font-bold hover:bg-white/10 transition-all text-center flex items-center justify-center"
                     >
                       Live Demo
                     </a>
-                  ) : (
-                    <button
-                      disabled
-                      className="flex-1 px-3 py-2 glass rounded-lg text-xs font-bold opacity-50 cursor-not-allowed text-center"
-                    >
-                      {project.title.includes("AgentForge") ? "In Development" : "View Project"}
-                    </button>
-                  )}
-                  {project.githubUrl ? (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 glass rounded-lg hover:bg-white/10 transition-all flex items-center justify-center"
-                    >
-                      <Github size={16} />
-                    </a>
-                  ) : (
-                    <button
-                      disabled
-                      className="p-2 glass rounded-lg opacity-50 cursor-not-allowed flex items-center justify-center"
-                    >
-                      <Github size={16} />
-                    </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           ))}
@@ -664,21 +805,37 @@ const WorkSection = () => {
 };
 
 const AchievementsSection = () => {
-  // Real achievements with images and optional LinkedIn links
-  const achievements = [
+  // Real achievements with optional images and LinkedIn links
+  const achievements: AchievementItem[] = [
+    {
+      category: "Hackathon",
+      title: "🏆 Won $6,000 USD – Global x402 Challenge",
+      organization: "Algorand Foundation",
+      description: "Won $6,000 USD at the Global x402 Challenge organized by Algorand Foundation, placing 4th among 115+ teams across the world with PRISM.",
+      imageUrl: "/images/x402challenge.png",
+      linkedin: "https://lnkd.in/p/degr4kcT"
+    },
+    {
+      category: "Leadership",
+      title: "🌟 Google Student Ambassador 2026",
+      organization: "Google",
+      description: "Served as a Google Student Ambassador 2026, leading AI and Google technology adoption through workshops, community engagement, and campus initiatives.",
+      imageUrl: "/images/gsa.png",
+      linkedin: "https://lnkd.in/p/dZVaursW"
+    },
     {
       category: "Academic",
       title: "🏆 University Topper (Rank 1)",
-      organization: "Aurora deemed University",
-      description: "Recognized as the University Topper for the academic year 2025-26 on July 1st, 2026.",
+      organization: "Aurora Deemed University",
+      description: "Secured University Topper across all branches at Aurora Deemed University for the academic year 2025-26 on July 1st, 2026.",
       imageUrl: "/images/univtopper.jpeg",
       linkedin: "https://www.linkedin.com/posts/vivekgoudadula_universitytopper-meritscholarship-academicexcellence-activity-7478680669406216192-WW9A?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE2CVP4BEwgpK4twh-XrF8L2GJUF3fycnhA"
     },
     {
       category: "Hackathon",
       title: "🥇 Winner – CodeQuest 2026",
-      organization: "National GenAI Hackathon",
-      description: "Winner of CodeQuest 2026, National GenAI Hackathon held on April 12th, 2026.",
+      organization: "CodeQuesters & GradSkills • National GenAI Hackathon",
+      description: "Won 1st Place at CodeQuest 2026, a national-level hackathon organized by CodeQuesters and GradSkills on April 12th, 2026.",
       imageUrl: "/images/codequest.png",
       linkedin: "https://www.linkedin.com/posts/vivekgoudadula_codequest2026-hackathon-winner-activity-7459816402594586624-Jf1r?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE2CVP4BEwgpK4twh-XrF8L2GJUF3fycnhA"
     },
@@ -686,8 +843,8 @@ const AchievementsSection = () => {
       category: "Hackathon",
       title: "🏆 Won $2,000 USD – AlgoBharat HackSeries 3.0",
       organization: "AlgoBharat",
-      description: "Won $2,000 USD at AlgoBharat HackSeries 3.0 held in Goa, competing among 400+ applications across India.",
-      imageUrl: "/images/algoharat.jpeg",
+      description: "Won $2,000 USD at AlgoBharat HackSeries 3.0 held in Goa, placing 4th among 400+ teams across India.",
+      imageUrl: "/images/algobharat.png",
       linkedin: "https://www.linkedin.com/posts/vivekgoudadula_algorand-algobharat-algorandindia-activity-7474825107186823169-sc08?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE2CVP4BEwgpK4twh-XrF8L2GJUF3fycnhA"
     },
     {
@@ -786,7 +943,17 @@ const AchievementsSection = () => {
               key={ach.title + idx}
               className="relative min-w-[400px] max-w-[440px] h-[420px] rounded-2xl shadow-md overflow-hidden border border-yellow-500/20 bg-white/5"
             >
-              <img src={ach.imageUrl} alt={ach.title} className="object-cover w-full h-full" />
+              {ach.imageUrl ? (
+                <img src={ach.imageUrl} alt={ach.title} className="object-cover w-full h-full" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-900 via-blue-950/70 to-purple-950/70 flex items-center justify-center">
+                  {ach.category === 'Hackathon' ? (
+                    <Trophy size={88} className="text-yellow-400/30" />
+                  ) : (
+                    <Award size={88} className="text-blue-400/30" />
+                  )}
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex flex-col justify-end p-6">
                 <div className="flex items-center gap-2 mb-2">
                   {ach.category === 'Hackathon' && <Trophy size={24} className="text-yellow-400" />}
@@ -800,7 +967,7 @@ const AchievementsSection = () => {
                 <p className="text-xs text-slate-300 leading-tight drop-shadow">{ach.description}</p>
                 {ach.linkedin && (
                   <a href={ach.linkedin} target="_blank" rel="noopener noreferrer" className="absolute top-2 right-2 bg-blue-600 text-white rounded-full p-1 hover:bg-blue-700 transition-colors">
-                    {ach.linkedin.includes('linkedin.com') ? <Linkedin size={18} /> : <Code size={18} />}
+                    {ach.linkedin.includes('linkedin.com') || ach.linkedin.includes('lnkd.in') ? <Linkedin size={18} /> : <Code size={18} />}
                   </a>
                 )}
               </div>
@@ -870,10 +1037,18 @@ const ContactSection = () => {
                   <div className="p-2 sm:p-3 glass rounded-full group-hover:bg-blue-500/20 transition-all"><Mail size={20} /></div>
                   <span className="truncate">adulavivekgoud@gmail.com</span>
                 </a>
+                <a href="tel:+919381118626" className="flex items-center gap-3 sm:gap-4 text-slate-300 hover:text-white transition-colors group">
+                  <div className="p-2 sm:p-3 glass rounded-full group-hover:bg-blue-500/20 transition-all"><Phone size={20} /></div>
+                  <span className="truncate">+91-9381118626</span>
+                </a>
                 <a href="https://www.linkedin.com/in/vivekgoudadula/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 sm:gap-4 text-slate-300 hover:text-white transition-colors group">
                   <div className="p-2 sm:p-3 glass rounded-full group-hover:bg-blue-500/20 transition-all"><Linkedin size={20} /></div>
                   <span className="truncate">linkedin.com/in/vivekgoudadula</span>
                 </a>
+                <div className="flex items-center gap-3 sm:gap-4 text-slate-300">
+                  <div className="p-2 sm:p-3 glass rounded-full"><MapPin size={20} /></div>
+                  <span className="truncate">Hyderabad, India</span>
+                </div>
               </div>
             </div>
             <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
@@ -1086,7 +1261,7 @@ export default function App() {
       <footer className="py-12 border-t border-white/5 bg-black">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="text-xl font-bold font-heading">VGA<span className="text-blue-500">.</span></div>
-          <div className="text-slate-500 text-sm">© 2024 Vivek Goud Adula. Built with React & GenAI.</div>
+          <div className="text-slate-500 text-sm">© 2026 Vivek Goud Adula. Built with React & GenAI.</div>
           <div className="flex gap-6">
             <a href="https://github.com/VivekGoudAdula" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors"><Github size={20} /></a>
             <a href="https://www.linkedin.com/in/vivekgoudadula/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors"><Linkedin size={20} /></a>
